@@ -1,0 +1,176 @@
+==================
+if header covers an else-if chain
+==================
+
+if let n = read(); n < 0 {
+    -n
+}
+else if n == 0 { 10 }
+else { n }
+
+---
+
+(source_file
+  (expression_statement
+    (if_expression
+      (binding_header
+        (binder
+          (identifier)
+          (call_expression (identifier) (arguments))))
+      (binary_expression (identifier) (integer_literal))
+      (block (expression_statement (unary_expression (identifier))))
+      (if_expression
+        (binary_expression (identifier) (integer_literal))
+        (block (expression_statement (integer_literal)))
+        (block (expression_statement (identifier)))))))
+
+==================
+if header accepts a typed var and then before the block
+==================
+
+if var n: int = read(); n > 0 then { n += 3; n } else { 0 }
+
+---
+
+(source_file
+  (expression_statement
+    (if_expression
+      (binding_header
+        (binder
+          (identifier)
+          (type_path (path (identifier)))
+          (call_expression (identifier) (arguments))))
+      (binary_expression (identifier) (integer_literal))
+      (block
+        (assignment_statement (identifier) (integer_literal))
+        (expression_statement (identifier)))
+      (block (expression_statement (integer_literal))))))
+
+==================
+if header reuses destructuring and ordinary initializer expressions
+==================
+
+let answer = if let (n, text) = (n + 1, "{n}"); n > 0 { text } else { "" }
+
+---
+
+(source_file
+  (let_declaration
+    (binder
+      (identifier)
+      (if_expression
+        (binding_header
+          (binder
+            (tuple_pattern (identifier) (identifier))
+            (tuple_expression
+              (binary_expression (identifier) (integer_literal))
+              (string_literal (interpolation (identifier))))))
+        (binary_expression (identifier) (integer_literal))
+        (block (expression_statement (identifier)))
+        (block (expression_statement (string_literal)))))))
+
+==================
+if header permits a struct literal in the initializer
+==================
+
+if let p = Point { x: 1 }; p.x > 0 { p }
+
+---
+
+(source_file
+  (expression_statement
+    (if_expression
+      (binding_header
+        (binder
+          (identifier)
+          (struct_expression
+            (type_path (path (identifier)))
+            (field_initializer_list
+              (field_initializer (identifier) (integer_literal))))))
+      (binary_expression (field_expression (identifier) (identifier)) (integer_literal))
+      (block (expression_statement (identifier))))))
+
+==================
+if header permits propagation and an initializer else before the branch else
+==================
+
+if let n = read()?; n > 0 { n } else { 0 }
+if let n = read() else return 70; n > 0 { n } else { 0 }
+
+---
+
+(source_file
+  (expression_statement
+    (if_expression
+      (binding_header
+        (binder
+          (identifier)
+          (try_expression (call_expression (identifier) (arguments)))))
+      (binary_expression (identifier) (integer_literal))
+      (block (expression_statement (identifier)))
+      (block (expression_statement (integer_literal)))))
+  (expression_statement
+    (if_expression
+      (binding_header
+        (binder
+          (identifier)
+          (else_expression
+            (call_expression (identifier) (arguments))
+            (return_expression (integer_literal)))))
+      (binary_expression (identifier) (integer_literal))
+      (block (expression_statement (identifier)))
+      (block (expression_statement (integer_literal))))))
+
+==================
+if header refuses a newline in place of the literal semicolon
+:error
+==================
+
+fn f() {
+    if let n = read()
+        n > 0 { print(n) }
+}
+
+---
+
+==================
+if header refuses a comma group of binders
+:error
+==================
+
+fn f() {
+    if let n = 1, m = 2; n < m { print(n) }
+}
+
+---
+
+==================
+if header refuses a second declaration before its condition
+:error
+==================
+
+fn f() {
+    if let n = 1; var m = 2; n < m { print(n) }
+}
+
+---
+
+==================
+if header refuses the bare then form
+:error
+==================
+
+let answer = if let n = read(); n > 0 then n else 0
+
+---
+
+==================
+if header refuses an assignment in place of its binder
+:error
+==================
+
+fn f() {
+    if n = read(); n > 0 { print(n) }
+}
+
+---

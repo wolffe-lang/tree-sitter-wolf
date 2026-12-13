@@ -1009,9 +1009,14 @@ module.exports = grammar({
 
     // ------------------------------------ control flow [gram.expr.flow]
 
+    // [gram.expr.if.head]: one existing binder, not a declaration group.
+    // Only a literal semicolon ends the initializer; implicit newlines
+    // cannot replace it. The initializer keeps the full expression grammar.
+    binding_header: $ => seq(choice('let', 'var'), $.binder, ';'),
+
     // [gram.expr.if] — s151 (wolf-lang#307) gave `if` a second spelling:
     //
-    //   if_expr ::= 'if' expr 'then'? block ('else' (if_expr | block))?
+    //   if_expr ::= 'if' binding_header? expr 'then'? block ('else' (if_expr | block))?
     //             | 'if' expr 'then' expr  ('else' (if_expr | expr))?
     //
     // `then` is CONTEXTUAL, never reserved (it is absent from the ebnf's
@@ -1038,6 +1043,7 @@ module.exports = grammar({
     if_expression: $ => choice(
       prec.right(PREC.IF_BRACED, seq(
         'if',
+        optional(field('header', $.binding_header)),
         field('condition', $._expression),
         optional('then'),
         field('consequence', $.block),

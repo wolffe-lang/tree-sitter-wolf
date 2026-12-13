@@ -4718,6 +4718,32 @@
       "type": "SYMBOL",
       "name": "identifier"
     },
+    "binding_header": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "let"
+            },
+            {
+              "type": "STRING",
+              "value": "var"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "binder"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
     "if_expression": {
       "type": "CHOICE",
       "members": [
@@ -4730,6 +4756,22 @@
               {
                 "type": "STRING",
                 "value": "if"
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "header",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "binding_header"
+                    }
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
               },
               {
                 "type": "FIELD",

@@ -2105,6 +2105,21 @@
     }
   },
   {
+    "type": "binding_header",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "binder",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "block",
     "named": true,
     "fields": {},
@@ -7265,6 +7280,16 @@
           },
           {
             "type": "while_expression",
+            "named": true
+          }
+        ]
+      },
+      "header": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "binding_header",
             "named": true
           }
         ]
