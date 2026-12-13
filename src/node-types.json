@@ -14021,6 +14021,16 @@
             "named": true
           }
         ]
+      },
+      "header": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "binding_header",
+            "named": true
+          }
+        ]
       }
     }
   },

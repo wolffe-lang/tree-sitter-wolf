@@ -1,0 +1,106 @@
+==================
+while headers accept let and var with block initializers
+==================
+
+while let n = { calls += 1; calls }; n < 4 {
+    if n == 2 { continue }
+    total += n
+}
+while var n = { calls += 1; calls }; n < 3 {
+    total += n
+    n = 100
+}
+
+---
+
+(source_file
+  (expression_statement
+    (while_expression
+      (binding_header
+        (binder
+          (identifier)
+          (block
+            (assignment_statement (identifier) (integer_literal))
+            (expression_statement (identifier)))))
+      (binary_expression (identifier) (integer_literal))
+      (block
+        (expression_statement
+          (if_expression
+            (binary_expression (identifier) (integer_literal))
+            (block (expression_statement (continue_expression)))))
+        (assignment_statement (identifier) (identifier)))))
+  (expression_statement
+    (while_expression
+      (binding_header
+        (binder
+          (identifier)
+          (block
+            (assignment_statement (identifier) (integer_literal))
+            (expression_statement (identifier)))))
+      (binary_expression (identifier) (integer_literal))
+      (block
+        (assignment_statement (identifier) (identifier))
+        (assignment_statement (identifier) (integer_literal))))))
+
+==================
+while headers keep jumps inside initializer handlers
+==================
+
+while let n = read() else return 77; n > 0 { return n }
+while let n = read() else {
+    if ready { continue }
+    break
+};
+    n < 10 { total += n }
+
+---
+
+(source_file
+  (expression_statement
+    (while_expression
+      (binding_header
+        (binder
+          (identifier)
+          (else_expression
+            (call_expression (identifier) (arguments))
+            (return_expression (integer_literal)))))
+      (binary_expression (identifier) (integer_literal))
+      (block (expression_statement (return_expression (identifier))))))
+  (expression_statement
+    (while_expression
+      (binding_header
+        (binder
+          (identifier)
+          (else_expression
+            (call_expression (identifier) (arguments))
+            (block
+              (expression_statement
+                (if_expression
+                  (identifier)
+                  (block (expression_statement (continue_expression)))))
+              (expression_statement (break_expression))))))
+      (binary_expression (identifier) (integer_literal))
+      (block (assignment_statement (identifier) (identifier))))))
+
+==================
+while header refuses a newline in place of the literal semicolon
+:error
+==================
+
+fn f() {
+    while let n = read()
+        n > 0 { print(n) }
+}
+
+---
+
+==================
+while header refuses a comma group of binders
+:error
+==================
+
+fn f() {
+    while var n = 1, m = 2; n < m { print(n) }
+}
+
+---

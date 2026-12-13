@@ -1093,6 +1093,7 @@ module.exports = grammar({
 
     while_expression: $ => seq(
       'while',
+      optional(field('header', $.binding_header)),
       field('condition', $._expression),
       field('body', $.block),
     ),
