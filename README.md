@@ -16,9 +16,11 @@ What's here:
   (`[gram.lex.char]`, D58), D63 binder comma groups, postfix `?` and
   `!T` error rows, call-site `f(mut x)`, region caps
   (`[mem.region.cap.1]`), the contextual `then` and the bare `if`
-  (`[gram.expr.if]`, s151), the alias bound `trait Num = Add + Sub`
-  (s155), literal range patterns (`[gram.pat.range]`, s147), a C
-  membrane's variadic tail `fn printf(fmt: *u8, ...)`
+  (`[gram.expr.if]`, s151), the optional `let` or `var` binding header
+  on braced `if` and `while` (`[gram.expr.if.head]`), the alias bound
+  `trait Num = Add + Sub` (s155), literal range patterns
+  (`[gram.pat.range]`, s147), a C membrane's variadic tail
+  `fn printf(fmt: *u8, ...)`
   (`[abi.c.variadic.syntax]`, s263), and Go-style newline termination
   (`[gram.lex.newline]`). Blocks take
   newline termination literally, because `expr_stmt ::= expr TERM` is what stops D69's refused struct
